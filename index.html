@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisitorsPage</title>
+    <style>
+        body {
+            background: rgba(255, 255, 200, 0.3);
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            margin: 0;
+            padding: 1rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-width: 300px;
+        }
+
+        input, button {
+            padding: 0.5rem;
+            font-size: 1rem;
+            border-radius: 5px;
+            border: 1px solid black;
+        }
+
+        button {
+            background: lightskyblue;
+        }
+
+        p#message {
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h2>Visitors Registration</h2>
+        <p>Please enter your details:</p>
+        <form onsubmit="return register(event)">
+            <input type="text" id="nameInput" placeholder="Name (one word & text only)">
+            <input type="email" id="emailInput" placeholder="placeholder@email.com">
+            <button type="submit">Register</button>
+        </form>
+        <p id="message"></p>
+    </main>
+
+    <script>
+        // Replace this with your Azure Function App URL
+        // const AZURE_FUNCTION_URL = "https://your-function-app.azurewebsites.net/api/your-function";
+        const AZURE_FUNCTION_URL = "https://molnapp1egenfuncapp-hqfqbpgncwaebwd7.uksouth-01.azurewebsites.net/api/molnapp1egenfuncapp";
+
+        async function register(event) {
+            event.preventDefault(); // Prevent form reload
+
+            // Saves the input-message to a js-node for resuing the data and trims of all whitespace
+            const name = document.getElementById("nameInput").value.trim();
+            const email = document.getElementById("emailInput").value.trim();
+
+            // Creates a js-node to use it as an output message after submiting the input-data later
+            const messageElem = document.getElementById("message");
+
+            // Regex patterns, registers acceptable charachters for the input name- and email-text 
+            const namePattern = /^[A-Za-z]+$/;
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            // Validates the name-input charachters
+            if (!namePattern.test(name)) {
+                messageElem.textContent = "Invalid name: please enter a single word with letters only.";
+                messageElem.style.color = "red";
+                return false;
+            }
+
+            // Validates the email-input charachters
+            if (!emailPattern.test(email)) {
+                messageElem.textContent = "Invalid email: please enter a valid email address.";
+                messageElem.style.color = "red";
+                return false;
+            }
+
+            try {
+                // Send data to Azure Function
+                const response = await fetch(AZURE_FUNCTION_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email
+                    })
+                });
+
+                if (response.ok) {
+                    messageElem.textContent = "Registration successful! Data sent to server.";
+                    messageElem.style.color = "green";
+                } else {
+                    messageElem.textContent = "Registration failed. Please try again.";
+                    messageElem.style.color = "red";
+                }
+            } catch (error) {
+                messageElem.textContent = "Network error. Please check your connection.";
+                messageElem.style.color = "red";
+            }
+
+            return false;
+        }
+    </script>
+</body>
+</html>
